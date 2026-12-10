@@ -113,9 +113,10 @@ object ProductivityCalculator {
     }
 
     /**
-     * Calculates streak count preserving the skip-recovery algorithm:
-     * - Checks up to 365 days backwards from targetDateString.
-     * - Allows skip recovery when consecutiveAfterSkip >= skipped * 2.
+     * Calculates streak count chronologically over the 365 days ending at targetDateString:
+     * - Misses break an active streak until recovered by checking missed * 2 consecutive days.
+     * - Before recovery is achieved, only post-gap consecutive checked days count (no pre-gap inflation).
+     * - Gaps longer than 30 consecutive missed days permanently discard prior streak recovery.
      */
     fun calculateStreakCount(
         targetDateString: String,
@@ -127,45 +128,54 @@ object ProductivityCalculator {
             LocalDate.now()
         }
 
-        var count = 0
-        var skipped = 0
-        var consecutiveAfterSkip = 0
-        var skipStarted = false
+        var streak = 0
+        var preGapStreak = 0
+        var missed = 0
+        var postMissChecked = 0
 
-        for (i in 0 until 365) {
-            val checkDate = startDate.minusDays(i.toLong())
+        for (offset in 364 downTo 0) {
+            val checkDate = startDate.minusDays(offset.toLong())
             val checkDateStr = checkDate.format(DATE_FORMATTER)
-            val status = isStatusChecked(checkDateStr)
+            val checked = isStatusChecked(checkDateStr)
 
-            if (status) {
-                if (skipStarted) {
-                    consecutiveAfterSkip++
-                    if (consecutiveAfterSkip >= skipped * 2) {
-                        count += skipped
-                        skipped = 0
-                        skipStarted = false
-                        consecutiveAfterSkip = 0
+            if (checked) {
+                if (missed == 0) {
+                    streak++
+                } else {
+                    postMissChecked++
+                    if (postMissChecked >= missed * 2) {
+                        streak = preGapStreak + missed + postMissChecked
+                        preGapStreak = 0
+                        missed = 0
+                        postMissChecked = 0
                     }
                 }
-                count++
             } else {
-                if (count > 0 && !skipStarted) {
-                    skipStarted = true
-                    consecutiveAfterSkip = 0
-                }
-                if (skipStarted) {
-                    skipped++
-                    if (consecutiveAfterSkip < skipped * 2) {
-                        continue
-                    } else {
-                        break
+                if (missed == 0) {
+                    if (streak > 0) {
+                        preGapStreak = streak
+                        streak = 0
+                        missed = 1
+                        postMissChecked = 0
                     }
                 } else {
-                    break
+                    if (postMissChecked > 0) {
+                        // A new miss interrupts an unrecovered post-gap run; only the newer run can recover.
+                        preGapStreak = postMissChecked
+                        missed = 1
+                        postMissChecked = 0
+                    } else {
+                        missed++
+                        if (missed > 30) {
+                            preGapStreak = 0
+                            missed = 0
+                            postMissChecked = 0
+                        }
+                    }
                 }
             }
         }
-        return count
+        return if (missed > 0) postMissChecked else streak
     }
 
     /**

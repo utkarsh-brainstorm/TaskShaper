@@ -808,7 +808,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        AboutRow("App Version", "1.2.1 (API 26–34)")
+                        AboutRow("App Version", "1.2.2 (API 26–34)")
                         AboutRow("Package ID", "com.utkarsh.taskshaper")
                         AboutRow("Architecture", "Kotlin • Compose • Room v3 • P2P ChaCha20 Sync")
                         AboutRow("Origin", "HabitShaper + TaskMan GNOME Extensions")

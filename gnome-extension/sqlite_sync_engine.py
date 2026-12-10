@@ -1152,35 +1152,44 @@ class SqliteSyncEngine:
         hist = {r["dateKey"]: bool(r["isChecked"]) for r in rows}
         base_dt = datetime.strptime(target_date_key, "%Y-%m-%d").date()
 
-        count = 0
-        skipped = 0
-        consecutive_after_skip = 0
-        skip_started = False
+        streak = 0
+        pre_gap_streak = 0
+        missed = 0
+        post_miss_checked = 0
 
-        for i in range(365):
-            check_key = (base_dt - timedelta(days=i)).strftime("%Y-%m-%d")
+        for offset in range(364, -1, -1):
+            check_key = (base_dt - timedelta(days=offset)).strftime("%Y-%m-%d")
             if hist.get(check_key, False):
-                if skip_started:
-                    consecutive_after_skip += 1
-                    if consecutive_after_skip >= skipped * 2:
-                        count += skipped
-                        skipped = 0
-                        skip_started = False
-                        consecutive_after_skip = 0
-                count += 1
-            else:
-                if count > 0 and not skip_started:
-                    skip_started = True
-                    consecutive_after_skip = 0
-                if skip_started:
-                    skipped += 1
-                    if consecutive_after_skip < skipped * 2:
-                        continue
-                    else:
-                        break
+                if missed == 0:
+                    streak += 1
                 else:
-                    break
-        return count
+                    post_miss_checked += 1
+                    if post_miss_checked >= missed * 2:
+                        streak = pre_gap_streak + missed + post_miss_checked
+                        pre_gap_streak = 0
+                        missed = 0
+                        post_miss_checked = 0
+            else:
+                if missed == 0:
+                    if streak > 0:
+                        pre_gap_streak = streak
+                        streak = 0
+                        missed = 1
+                        post_miss_checked = 0
+                else:
+                    if post_miss_checked > 0:
+                        # Interrupting an unrecovered run discards the older pre-gap streak
+                        pre_gap_streak = post_miss_checked
+                        missed = 1
+                        post_miss_checked = 0
+                    else:
+                        missed += 1
+                        if missed > 30:
+                            pre_gap_streak = 0
+                            missed = 0
+                            post_miss_checked = 0
+
+        return post_miss_checked if missed > 0 else streak
 
     def calculate_day_metric(self, conn: sqlite3.Connection, date_key: str, today_key: str) -> float:
         entries = conn.execute(

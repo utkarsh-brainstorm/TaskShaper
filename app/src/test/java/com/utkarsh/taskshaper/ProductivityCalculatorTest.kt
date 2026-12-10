@@ -198,6 +198,30 @@ class ProductivityCalculatorTest {
     }
 
     @Test
+    fun testStreakCountSyncedOldDataWithGapDoesNotInflateToday() {
+        // Historical 15-day streak followed by 5 unticked days, then ticked once today -> must be 1, not +15 (22).
+        val targetDate = java.time.LocalDate.of(2026, 12, 10)
+        val history = mutableMapOf<String, Boolean>()
+        for (d in 6..20) {
+            history[targetDate.minusDays(d.toLong()).toString()] = true
+        }
+        history[targetDate.toString()] = true
+
+        val count = ProductivityCalculator.calculateStreakCount(targetDate.toString()) { dateStr ->
+            history[dateStr] ?: false
+        }
+        assertEquals(1, count)
+        assertEquals("🔥", ProductivityCalculator.formatFireEmojis(count))
+
+        // If today is NOT ticked at all despite old data + gap -> must be 0
+        history[targetDate.toString()] = false
+        val uncheckedCount = ProductivityCalculator.calculateStreakCount(targetDate.toString()) { dateStr ->
+            history[dateStr] ?: false
+        }
+        assertEquals(0, uncheckedCount)
+    }
+
+    @Test
     fun testFireEmojiFormatting() {
         assertEquals("🔥", ProductivityCalculator.formatFireEmojis(1))
         assertEquals("🔥🔥🔥", ProductivityCalculator.formatFireEmojis(3))

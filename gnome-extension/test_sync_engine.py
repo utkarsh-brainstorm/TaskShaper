@@ -275,6 +275,40 @@ class TestTwoPeerSqliteSync(unittest.TestCase):
         gws = get_default_gateway_ips(sample_proc_route)
         self.assertEqual(gws, ["192.168.43.1"])
 
+    def test_streak_count_synced_gap_and_skip_recovery(self):
+        from datetime import date, timedelta
+        base = date(2026, 12, 10)
+        self.eng_a.add_streak("Workout", 3)
+        conn = self.eng_a.connect()
+        try:
+            sid = int(conn.execute("SELECT id FROM streaks WHERE name = 'Workout'").fetchone()["id"])
+            # 15 historical checked days followed by a 5-day gap, then ticked only today -> must return 1
+            for d in range(6, 21):
+                k = (base - timedelta(days=d)).strftime("%Y-%m-%d")
+                conn.execute(
+                    "INSERT INTO streak_history (streakId, dateKey, isChecked, syncId, updatedAt) VALUES (?, ?, 1, ?, 1)",
+                    (sid, k, f"hist-{d}"),
+                )
+            conn.execute(
+                "INSERT INTO streak_history (streakId, dateKey, isChecked, syncId, updatedAt) VALUES (?, ?, 1, 'hist-0', 1)",
+                (sid, base.strftime("%Y-%m-%d")),
+            )
+            conn.commit()
+            self.assertEqual(self.eng_a.get_streak_count(conn, sid, base.strftime("%Y-%m-%d")), 1)
+
+            # Skip recovery test: 3 checked, 1 skipped, 2 checked after -> total 6
+            self.eng_a.add_streak("Reading", 2)
+            sid2 = int(conn.execute("SELECT id FROM streaks WHERE name = 'Reading'").fetchone()["id"])
+            for k in ["2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16", "2026-11-17"]:
+                conn.execute(
+                    "INSERT INTO streak_history (streakId, dateKey, isChecked, syncId, updatedAt) VALUES (?, ?, 1, ?, 1)",
+                    (sid2, k, f"r-{k}"),
+                )
+            conn.commit()
+            self.assertEqual(self.eng_a.get_streak_count(conn, sid2, "2026-11-17"), 6)
+        finally:
+            conn.close()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

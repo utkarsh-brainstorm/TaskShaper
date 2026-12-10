@@ -2,8 +2,10 @@ package com.utkarsh.taskshaper.sync
 
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -13,6 +15,7 @@ import android.net.nsd.NsdServiceInfo
 import android.net.wifi.WifiManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.utkarsh.taskshaper.MainActivity
 import com.utkarsh.taskshaper.R
 import com.utkarsh.taskshaper.TaskShaperApp
@@ -61,8 +64,10 @@ data class PendingPairingSession(
 
 data class SyncRuntimeState(
     val isWifiConnected: Boolean = false,
+    val connectionMode: String = "Offline",
+    val localIps: List<String> = emptyList(),
     val isSyncing: Boolean = false,
-    val lastStatusMessage: String = "Idle (waiting for Wi-Fi)",
+    val lastStatusMessage: String = "Idle (waiting for Wi-Fi or Hotspot)",
     val localNodeId: String = "",
     val localDeviceName: String = "",
     val listenPort: Int = WifiSyncManager.DEFAULT_TCP_PORT,
@@ -99,8 +104,10 @@ class WifiSyncManager(
     private val ignoredUnknownPeers = ConcurrentHashMap.newKeySet<String>()
     private val discoveredMap = ConcurrentHashMap<String, DiscoveredPeer>()
     private val activeAutoSyncCooldown = ConcurrentHashMap<String, Long>()
+    private val unicastReplyCooldown = ConcurrentHashMap<String, Long>()
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private var apStateReceiver: BroadcastReceiver? = null
     private var tcpServerSocket: ServerSocket? = null
     private var udpSocket: DatagramSocket? = null
     private var serverJob: Job? = null
@@ -137,50 +144,141 @@ class WifiSyncManager(
 
             val callback = object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
-                    Log.i(TAG, "Wi-Fi connected -> activating P2P sync transport")
-                    onWifiConnected()
+                    Log.i(TAG, "Wi-Fi client connected -> evaluating P2P sync transport")
+                    refreshNetworkState()
                 }
 
                 override fun onLost(network: Network) {
-                    Log.i(TAG, "Wi-Fi lost -> shutting down sync sockets cleanly")
-                    onWifiDisconnected()
+                    Log.i(TAG, "Wi-Fi client lost -> re-evaluating LAN/Hotspot state")
+                    refreshNetworkState()
                 }
             }
             networkCallback = callback
             cm.registerNetworkCallback(request, callback)
 
-            // Also check current state synchronously
-            val activeNet = cm.activeNetwork
-            val caps = cm.getNetworkCapabilities(activeNet)
-            if (caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true) {
-                onWifiConnected()
+            // Also observe Mobile Hotspot / Tethering state changes!
+            val apFilter = IntentFilter().apply {
+                addAction("android.net.wifi.WIFI_AP_STATE_CHANGED")
+                addAction("android.net.conn.TETHER_STATE_CHANGED")
             }
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(ctx: Context?, intent: Intent?) {
+                    Log.i(TAG, "Hotspot/Tether state changed (${intent?.action}) -> evaluating P2P transport")
+                    scope.launch {
+                        // Small delay allows Android AP interface (ap0/wlan1/swlan0) to acquire IP
+                        delay(800L)
+                        refreshNetworkState()
+                    }
+                }
+            }
+            apStateReceiver = receiver
+            ContextCompat.registerReceiver(context, receiver, apFilter, ContextCompat.RECEIVER_EXPORTED)
+
+            refreshNetworkState()
         } catch (e: Throwable) {
-            Log.e(TAG, "Failed to start Wi-Fi sync observer", e)
+            Log.e(TAG, "Failed to start Wi-Fi/Hotspot sync observer", e)
         }
     }
 
-    private fun onWifiConnected() {
+    fun refreshNetworkState() {
         scope.launch {
-            if (_state.value.isWifiConnected && tcpServerSocket != null) {
-                // Already listening; trigger a quick discovery burst
+            val wifiClient = isWifiClientConnected()
+            val lanInfo = inspectLocalLanInterfaces()
+            val hotspotActive = isHotspotApEnabled() || (!wifiClient && lanInfo.localIps.isNotEmpty())
+            val isReachable = wifiClient || hotspotActive || lanInfo.localIps.isNotEmpty()
+
+            val modeLabel = when {
+                wifiClient && hotspotActive -> "Wi-Fi + Hotspot"
+                hotspotActive -> "Hotspot Ready"
+                wifiClient -> "Wi-Fi Ready"
+                else -> "Offline"
+            }
+
+            if (isReachable) {
+                val wasConnected = _state.value.isWifiConnected
+                _state.update {
+                    it.copy(
+                        isWifiConnected = true,
+                        connectionMode = modeLabel,
+                        localIps = lanInfo.localIps,
+                        lastStatusMessage = if (!wasConnected) {
+                            "$modeLabel • Discovering peers..."
+                        } else {
+                            it.lastStatusMessage
+                        }
+                    )
+                }
+                if (!wasConnected || tcpServerSocket == null || tcpServerSocket?.isClosed == true) {
+                    startTcpServer()
+                    startUdpDiscoveryListener()
+                    startNsdDiscoveryAndRegistration()
+                }
                 sendDiscoveryBurst()
-                return@launch
+                autoSyncKnownPeersOnWifi()
+            } else {
+                onWifiDisconnected()
             }
-
-            _state.update {
-                it.copy(
-                    isWifiConnected = true,
-                    lastStatusMessage = "Wi-Fi connected • Discovering peers..."
-                )
-            }
-
-            startTcpServer()
-            startUdpDiscoveryListener()
-            startNsdDiscoveryAndRegistration()
-            sendDiscoveryBurst()
-            autoSyncKnownPeersOnWifi()
         }
+    }
+
+    private fun isWifiClientConnected(): Boolean {
+        return try {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+            val activeNet = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(activeNet) ?: return false
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun isHotspotApEnabled(): Boolean {
+        return try {
+            val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return false
+            val method = wm.javaClass.getDeclaredMethod("isWifiApEnabled")
+            method.isAccessible = true
+            (method.invoke(wm) as? Boolean) == true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private data class LanInterfaceInfo(
+        val localIps: List<String>,
+        val broadcastIps: List<String>
+    )
+
+    private fun inspectLocalLanInterfaces(): LanInterfaceInfo {
+        val localIps = mutableSetOf<String>()
+        val broadcasts = mutableSetOf<String>()
+        try {
+            val ifaces = NetworkInterface.getNetworkInterfaces() ?: return LanInterfaceInfo(emptyList(), emptyList())
+            for (iface in ifaces) {
+                if (!iface.isUp || iface.isLoopback || iface.isPointToPoint) continue
+                val name = iface.name.lowercase()
+                // Strictly skip cellular radio, VPN tunnel, and dummy interfaces
+                if (name.startsWith("rmnet") ||
+                    name.startsWith("ccmni") ||
+                    name.startsWith("pdp") ||
+                    name.startsWith("tun") ||
+                    name.startsWith("ppp") ||
+                    name.startsWith("dummy") ||
+                    name.startsWith("v4-")
+                ) {
+                    continue
+                }
+                for (ia in iface.interfaceAddresses) {
+                    val addr = ia.address
+                    if (addr is Inet4Address && addr.isSiteLocalAddress && !addr.isLoopbackAddress) {
+                        addr.hostAddress?.let { localIps.add(it) }
+                        ia.broadcast?.hostAddress?.let { broadcasts.add(it) }
+                    }
+                }
+            }
+        } catch (e: Throwable) {
+            Log.d(TAG, "Interface scan error: ${e.message}")
+        }
+        return LanInterfaceInfo(localIps.toList(), broadcasts.toList())
     }
 
     private fun onWifiDisconnected() {
@@ -190,8 +288,10 @@ class WifiSyncManager(
             _state.update {
                 it.copy(
                     isWifiConnected = false,
+                    connectionMode = "Offline",
+                    localIps = emptyList(),
                     discoveredPeers = emptyList(),
-                    lastStatusMessage = "Offline (Wi-Fi disconnected)"
+                    lastStatusMessage = "Offline (connect Wi-Fi or turn on Hotspot)"
                 )
             }
         }
@@ -233,8 +333,10 @@ class WifiSyncManager(
 
     fun triggerManualDiscoveryAndSync() {
         scope.launch {
+            refreshNetworkState()
+            delay(300L)
             if (!_state.value.isWifiConnected) {
-                _state.update { it.copy(lastStatusMessage = "Connect to Wi-Fi to sync with peer") }
+                _state.update { it.copy(lastStatusMessage = "Connect Wi-Fi or turn on Mobile Hotspot to sync") }
                 return@launch
             }
             sendDiscoveryBurst()
@@ -1002,9 +1104,13 @@ class WifiSyncManager(
 
             DatagramSocket().use { ds ->
                 ds.broadcast = true
-                // 255.255.255.255 + subnet broadcast
+                // 255.255.255.255 + Wi-Fi DHCP subnet broadcast + ALL Hotspot/LAN interface broadcasts + known peers
                 val targets = mutableSetOf("255.255.255.255")
                 getSubnetBroadcastAddress()?.let { targets.add(it) }
+                inspectLocalLanInterfaces().broadcastIps.forEach { targets.add(it) }
+                syncEngine.getAllPeers().forEach { peer ->
+                    peer.lastHost?.takeIf { it.isNotBlank() }?.let { targets.add(it) }
+                }
                 for (ip in targets) {
                     try {
                         val addr = InetAddress.getByName(ip)
@@ -1017,6 +1123,32 @@ class WifiSyncManager(
         }
     }
 
+    private fun sendUnicastReplyBeacon(targetIp: String) {
+        val now = System.currentTimeMillis()
+        val last = unicastReplyCooldown[targetIp] ?: 0L
+        if (now - last < 4000L) return
+        unicastReplyCooldown[targetIp] = now
+
+        scope.launch {
+            try {
+                val local = syncEngine.getLocalNodeInfo()
+                val json = JSONObject().apply {
+                    put("magic", DISCOVERY_MAGIC)
+                    put("nodeId", local.nodeId)
+                    put("deviceName", local.deviceName)
+                    put("platform", "android")
+                    put("tcpPort", _state.value.listenPort)
+                    put("schemaVersion", AppDatabase.SCHEMA_VERSION)
+                    put("protocolVersion", PROTOCOL_VERSION)
+                }.toString().toByteArray(Charsets.UTF_8)
+
+                DatagramSocket().use { ds ->
+                    ds.send(DatagramPacket(json, json.size, InetAddress.getByName(targetIp), DISCOVERY_UDP_PORT))
+                }
+            } catch (_: Throwable) {}
+        }
+    }
+
     private fun handleDiscoveryBeacon(raw: String, senderIp: String) {
         try {
             val obj = JSONObject(raw)
@@ -1024,6 +1156,9 @@ class WifiSyncManager(
             val remoteNodeId = obj.optString("nodeId", "")
             val local = syncEngine.getLocalNodeInfo()
             if (remoteNodeId.isEmpty() || remoteNodeId == local.nodeId) return
+
+            // Reply directly via unicast so Hotspot AP <-> Laptop discovery succeeds instantly
+            sendUnicastReplyBeacon(senderIp)
 
             val deviceName = obj.optString("deviceName", "TaskShaper Peer")
             val platform = obj.optString("platform", "gnome")

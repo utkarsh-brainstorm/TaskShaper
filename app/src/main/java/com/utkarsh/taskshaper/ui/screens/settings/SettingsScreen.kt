@@ -261,7 +261,7 @@ fun SettingsScreen(
                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
                                 Text(
-                                    text = if (state.syncRuntime.isWifiConnected) "Wi-Fi Ready" else "Offline",
+                                    text = state.syncRuntime.connectionMode,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (state.syncRuntime.isWifiConnected) GoodGreen else MaterialTheme.colorScheme.onSurfaceVariant
@@ -277,8 +277,13 @@ fun SettingsScreen(
                         )
                         if (state.syncRuntime.localNodeId.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(4.dp))
+                            val ipDisplay = if (state.syncRuntime.localIps.isNotEmpty()) {
+                                "IP ${state.syncRuntime.localIps.joinToString(", ")}"
+                            } else {
+                                "No local IP"
+                            }
                             Text(
-                                text = "This Device: ${state.syncRuntime.localDeviceName} • Port ${state.syncRuntime.listenPort} • ID ${state.syncRuntime.localNodeId.take(8)}",
+                                text = "${state.syncRuntime.localDeviceName} • $ipDisplay • Port ${state.syncRuntime.listenPort} • ID ${state.syncRuntime.localNodeId.take(8)}",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
                             )
@@ -298,7 +303,7 @@ fun SettingsScreen(
                         ) {
                             Button(
                                 onClick = { viewModel.triggerDiscoveryAndSync() },
-                                enabled = state.syncRuntime.isWifiConnected && !state.syncRuntime.isSyncing,
+                                enabled = !state.syncRuntime.isSyncing,
                                 modifier = Modifier.weight(1f),
                                 shape = SquircleMedium
                             ) {
@@ -312,7 +317,6 @@ fun SettingsScreen(
                             }
                             OutlinedButton(
                                 onClick = { viewModel.openManualPairDialog() },
-                                enabled = state.syncRuntime.isWifiConnected,
                                 modifier = Modifier.weight(1f),
                                 shape = SquircleMedium
                             ) {
@@ -804,7 +808,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        AboutRow("App Version", "1.2.0 (API 26–34)")
+                        AboutRow("App Version", "1.2.1 (API 26–34)")
                         AboutRow("Package ID", "com.utkarsh.taskshaper")
                         AboutRow("Architecture", "Kotlin • Compose • Room v3 • P2P ChaCha20 Sync")
                         AboutRow("Origin", "HabitShaper + TaskMan GNOME Extensions")

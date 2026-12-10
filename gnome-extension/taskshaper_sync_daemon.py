@@ -86,6 +86,28 @@ def has_active_lan_interface() -> bool:
     return ip != "127.0.0.1"
 
 
+def get_default_gateway_ips(route_text: Optional[str] = None) -> List[str]:
+    gateways: List[str] = []
+    try:
+        if route_text is None:
+            with open("/proc/net/route", "r", encoding="utf-8") as f:
+                route_text = f.read()
+        for line in route_text.splitlines()[1:]:
+            parts = line.strip().split()
+            if len(parts) < 4:
+                continue
+            gw_hex = parts[2]
+            flags = int(parts[3], 16)
+            # RTF_UP (0x1) | RTF_GATEWAY (0x2)
+            if (flags & 0x3) == 0x3 and gw_hex != "00000000":
+                gw_ip = socket.inet_ntoa(struct.pack("=I", int(gw_hex, 16)))
+                if gw_ip != "0.0.0.0" and not gw_ip.startswith("127.") and gw_ip not in gateways:
+                    gateways.append(gw_ip)
+    except Exception:
+        pass
+    return gateways
+
+
 class SyncDaemon:
     def __init__(self, data_dir: str, tcp_port: int = DEFAULT_TCP_PORT, enable_network: bool = True):
         self.data_dir = os.path.abspath(data_dir)
@@ -108,6 +130,7 @@ class SyncDaemon:
         self.discovered_peers: Dict[str, Dict[str, Any]] = {}
         self.ignored_peers: set = set()
         self.auto_sync_cooldown: Dict[str, float] = {}
+        self.unicast_reply_cooldown: Dict[str, float] = {}
 
         # Pairing coordination
         self.pending_pairing: Optional[Dict[str, Any]] = None
@@ -264,6 +287,13 @@ class SyncDaemon:
             parts = ip.split(".")
             if len(parts) == 4:
                 targets.add(f"{parts[0]}.{parts[1]}.{parts[2]}.255")
+        # Direct unicast to gateway IP (on Android mobile hotspot, gateway IS the phone!)
+        for gw in get_default_gateway_ips():
+            targets.add(gw)
+        # Also unicast any previously paired peers' last known IPs
+        for p in self.engine.get_all_peers():
+            if p.get("lastHost"):
+                targets.add(p["lastHost"])
 
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as ds:
@@ -273,6 +303,27 @@ class SyncDaemon:
                         ds.sendto(beacon, (target, DISCOVERY_UDP_PORT))
                     except Exception:
                         pass
+        except Exception:
+            pass
+
+    def _send_unicast_reply_beacon(self, target_ip: str) -> None:
+        now = time.time()
+        if now - self.unicast_reply_cooldown.get(target_ip, 0.0) < 4.0:
+            return
+        self.unicast_reply_cooldown[target_ip] = now
+        try:
+            local = self.engine.get_local_node_info()
+            beacon = json.dumps({
+                "magic": DISCOVERY_MAGIC,
+                "nodeId": local["nodeId"],
+                "deviceName": local["deviceName"],
+                "platform": "gnome",
+                "tcpPort": self.tcp_port,
+                "schemaVersion": SCHEMA_VERSION,
+                "protocolVersion": PROTOCOL_VERSION,
+            }).encode("utf-8")
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as ds:
+                ds.sendto(beacon, (target_ip, DISCOVERY_UDP_PORT))
         except Exception:
             pass
 
@@ -287,6 +338,8 @@ class SyncDaemon:
         local = self.engine.get_local_node_info()
         if not remote_id or remote_id == local["nodeId"]:
             return
+
+        self._send_unicast_reply_beacon(sender_ip)
 
         peer = self.engine.get_peer(remote_id)
         is_paired = peer is not None

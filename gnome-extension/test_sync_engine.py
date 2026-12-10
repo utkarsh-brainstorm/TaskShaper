@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import sync_crypto
 from sqlite_sync_engine import SqliteSyncEngine
-from taskshaper_sync_daemon import SyncDaemon
+from taskshaper_sync_daemon import SyncDaemon, get_default_gateway_ips
 
 
 class TestSyncCrypto(unittest.TestCase):
@@ -265,6 +265,15 @@ class TestTwoPeerSqliteSync(unittest.TestCase):
         finally:
             d_a.stop()
             d_b.stop()
+
+    def test_hotspot_gateway_route_parsing(self):
+        sample_proc_route = (
+            "Iface\tDestination\tGateway\tFlags\tRefCnt\tUse\tMetric\tMask\tMTU\tWindow\tIRTT\n"
+            "wlan0\t00000000\t012BA8C0\t0003\t0\t0\t600\t00000000\t0\t0\t0\n"
+            "wlan0\t002BA8C0\t00000000\t0001\t0\t0\t600\t00FFFFFF\t0\t0\t0\n"
+        )
+        gws = get_default_gateway_ips(sample_proc_route)
+        self.assertEqual(gws, ["192.168.43.1"])
 
 
 if __name__ == "__main__":

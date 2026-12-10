@@ -58,6 +58,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        try {
+            (applicationContext as? TaskShaperApp)?.wifiSyncManager?.refreshNetworkState()
+        } catch (_: Throwable) {}
+    }
+
     override fun onPause() {
         super.onPause()
         try {

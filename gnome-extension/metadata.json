@@ -1,0 +1,14 @@
+{
+  "uuid": "taskshaper@utkarsh-brainstorm.github.io",
+  "name": "TaskShaper",
+  "description": "Unified calendar-integrated task manager, timed reminders, habit & streak productivity tracker, and zero-server P2P Wi-Fi SQLite sync with TaskShaper Android.",
+  "version": 1,
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49"
+  ],
+  "url": "https://github.com/utkarsh-brainstorm/TaskShaper"
+}

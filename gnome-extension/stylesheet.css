@@ -1,0 +1,443 @@
+/* ============================================================
+   TaskShaper Unified GNOME Shell Extension Stylesheet
+   Soft neutral palette + Squircle geometry matching Android
+   ============================================================ */
+
+.taskshaper-panel-box {
+  spacing: 4px;
+}
+
+.taskshaper-panel-day-box {
+  border-radius: 3px;
+}
+
+.taskshaper-panel-icon {
+  margin-left: 4px;
+}
+
+.taskshaper-sync-dot {
+  margin-left: 2px;
+}
+
+.taskshaper-popup-content {
+  padding: 0;
+  min-width: 360px;
+  max-width: 370px;
+}
+
+.taskshaper-root {
+  padding: 6px;
+}
+
+/* --- Tabs --- */
+.taskshaper-tab-bar {
+  spacing: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.12);
+  margin-bottom: 6px;
+}
+
+.taskshaper-tab-btn {
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 0.85em;
+  color: rgba(127, 127, 127, 0.85);
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.taskshaper-tab-btn-active {
+  background: rgba(127, 127, 127, 0.24);
+  border-color: rgba(127, 127, 127, 0.35);
+  color: inherit;
+  font-weight: bold;
+}
+
+.taskshaper-prefs-btn {
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 0.9em;
+  color: inherit;
+  background: transparent;
+}
+
+.taskshaper-prefs-btn:hover {
+  background: rgba(127, 127, 127, 0.18);
+}
+
+/* --- Calendar --- */
+.taskshaper-calendar-box {
+  padding: 4px 4px 2px 4px;
+}
+
+.taskshaper-cal-header {
+  padding: 0 4px 6px 4px;
+}
+
+.taskshaper-cal-nav-btn {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+
+.taskshaper-cal-nav-btn:hover {
+  background: rgba(127, 127, 127, 0.18);
+}
+
+.taskshaper-cal-month-label {
+  font-size: 0.95em;
+  font-weight: bold;
+  color: inherit;
+}
+
+.taskshaper-cal-dow {
+  font-size: 0.72em;
+  font-weight: bold;
+  color: rgba(127, 127, 127, 0.75);
+  text-align: center;
+  min-width: 48px;
+  max-width: 48px;
+  padding: 2px 0 4px 0;
+}
+
+.taskshaper-cal-day {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  margin: 3px;
+  padding: 0;
+  border: 1px solid rgba(127, 127, 127, 0.3);
+}
+
+.taskshaper-cal-day-label {
+  font-size: 0.85em;
+  color: inherit;
+  text-align: center;
+}
+
+.taskshaper-cal-day-today .taskshaper-cal-day-label {
+  font-weight: bold;
+}
+
+.taskshaper-cal-day-selected {
+  border: 2px solid rgba(127, 127, 127, 0.9) !important;
+}
+
+.taskshaper-cal-day-other-month {
+  opacity: 0.35;
+}
+
+/* --- Separator --- */
+.taskshaper-separator {
+  background: rgba(127, 127, 127, 0.22);
+  height: 1px;
+  margin: 6px 4px;
+}
+
+.taskshaper-section {
+  padding: 2px 4px;
+  spacing: 4px;
+}
+
+.taskshaper-date-label,
+.taskshaper-section-title {
+  font-size: 0.85em;
+  font-weight: bold;
+  color: inherit;
+  padding: 2px 2px;
+}
+
+.taskshaper-muted-label {
+  font-size: 0.78em;
+  color: rgba(127, 127, 127, 0.85);
+}
+
+.taskshaper-past-banner {
+  font-size: 0.78em;
+  color: #F87171;
+  font-style: italic;
+}
+
+.taskshaper-scroll {
+  min-height: 60px;
+  max-height: 280px;
+}
+
+.taskshaper-habit-scroll {
+  min-height: 50px;
+  max-height: 170px;
+}
+
+.taskshaper-task-row {
+  padding: 5px 4px;
+  border-radius: 7px;
+  spacing: 8px;
+}
+
+.taskshaper-task-row:hover {
+  background: rgba(127, 127, 127, 0.08);
+}
+
+.taskshaper-checkbox {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(127, 127, 127, 0.45);
+  background: transparent;
+  padding: 0;
+}
+
+.taskshaper-checkbox-done {
+  border-color: rgba(74, 222, 128, 0.8);
+  background: rgba(74, 222, 128, 0.2);
+  color: #4ADE80;
+}
+
+.taskshaper-task-label {
+  font-size: 0.9em;
+  color: inherit;
+}
+
+.taskshaper-task-label-done {
+  color: rgba(127, 127, 127, 0.6);
+  text-decoration: line-through;
+}
+
+.taskshaper-task-label-past {
+  color: rgba(127, 127, 127, 0.65);
+  font-style: italic;
+}
+
+.taskshaper-task-cat-badge {
+  font-size: 0.72em;
+  color: rgba(127, 127, 127, 0.9);
+  margin-top: 2px;
+}
+
+.taskshaper-delete-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: rgba(127, 127, 127, 0.6);
+  padding: 0;
+  font-size: 0.78em;
+}
+
+.taskshaper-delete-btn:hover {
+  background: rgba(248, 113, 113, 0.22);
+  color: #F87171;
+}
+
+.taskshaper-delete-confirm-btn {
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.75em;
+  font-weight: bold;
+  background: rgba(248, 113, 113, 0.22);
+  color: #F87171;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+}
+
+.taskshaper-empty-label {
+  font-size: 0.82em;
+  font-style: italic;
+  color: rgba(127, 127, 127, 0.7);
+  padding: 8px 4px;
+}
+
+/* --- Entry & Chips --- */
+.taskshaper-entry-box {
+  padding-top: 4px;
+  spacing: 4px;
+}
+
+.taskshaper-entry {
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.88em;
+  background: rgba(127, 127, 127, 0.12);
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  color: inherit;
+}
+
+.taskshaper-mode-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(127, 127, 127, 0.1);
+  border: 1px solid rgba(127, 127, 127, 0.2);
+}
+
+.taskshaper-mode-btn-active {
+  background: rgba(127, 127, 127, 0.28);
+  border-color: rgba(127, 127, 127, 0.55);
+}
+
+.taskshaper-category-row {
+  spacing: 3px;
+  padding-top: 4px;
+}
+
+.taskshaper-cat-chip {
+  border-radius: 6px;
+  padding: 3px 4px;
+  font-size: 0.72em;
+  background: rgba(127, 127, 127, 0.08);
+  border: 1px solid rgba(127, 127, 127, 0.2);
+  color: rgba(127, 127, 127, 0.9);
+}
+
+.taskshaper-cat-chip-active {
+  background: rgba(127, 127, 127, 0.26);
+  border-color: rgba(127, 127, 127, 0.6);
+  color: inherit;
+  font-weight: bold;
+}
+
+/* --- Reminders --- */
+.taskshaper-reminders-header {
+  font-size: 0.72em;
+  color: rgba(127, 127, 127, 0.65);
+  padding: 6px 0 3px 0;
+}
+
+.taskshaper-reminder-row {
+  padding: 4px 4px 4px 8px;
+  border-left: 2px solid rgba(251, 191, 36, 0.55);
+  spacing: 6px;
+}
+
+.taskshaper-reminder-chip {
+  font-size: 0.75em;
+  color: #FBBF24;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+.taskshaper-time-row { padding-top: 4px; spacing: 4px; }
+.taskshaper-preset-row, .taskshaper-custom-row { spacing: 4px; }
+.taskshaper-preset-btn {
+  border-radius: 6px;
+  padding: 4px;
+  font-size: 0.78em;
+  font-weight: bold;
+  color: #FBBF24;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+.taskshaper-time-entry {
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 0.85em;
+  background: rgba(127, 127, 127, 0.12);
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  color: inherit;
+}
+.taskshaper-confirm-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(74, 222, 128, 0.2);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: #4ADE80;
+}
+
+/* --- Habits & Sanity --- */
+.taskshaper-streaks-header { padding: 2px 0; }
+.taskshaper-streak-row { padding: 3px 2px; spacing: 6px; }
+.taskshaper-streak-cb { padding: 0 4px; font-size: 1.05em; }
+.taskshaper-streak-cb-on { color: #4ADE80; }
+.taskshaper-streak-name { font-size: 0.88em; color: inherit; }
+.taskshaper-streak-fire { font-size: 0.85em; }
+
+.taskshaper-btn-row { spacing: 6px; padding-top: 4px; }
+.taskshaper-sanity-btn, .taskshaper-score-btn {
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.85em;
+  font-weight: bold;
+  border: 1px solid rgba(127, 127, 127, 0.3);
+}
+.sanity-btn-bad { color: #F87171; background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.4); }
+.sanity-btn-neutral { color: #FBBF24; background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); }
+.sanity-btn-good { color: #4ADE80; background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.4); }
+
+.taskshaper-sanity-badge, .taskshaper-score-badge {
+  font-size: 0.74em;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.sanity-good { color: #4ADE80; background: rgba(74, 222, 128, 0.15); }
+.sanity-bad { color: #F87171; background: rgba(248, 113, 113, 0.15); }
+.sanity-neutral { color: #FBBF24; background: rgba(251, 191, 36, 0.15); }
+
+.taskshaper-state-label { font-size: 0.78em; color: rgba(127, 127, 127, 0.85); }
+.taskshaper-metric-label { font-size: 0.8em; font-weight: bold; padding-top: 4px; }
+
+/* --- Sync Cards & Buttons --- */
+.taskshaper-inline-card {
+  padding: 8px;
+  spacing: 5px;
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.1);
+  border: 1px solid rgba(127, 127, 127, 0.22);
+}
+
+.taskshaper-pairing-card {
+  padding: 10px;
+  spacing: 6px;
+  border-radius: 10px;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1.5px solid rgba(59, 130, 246, 0.5);
+}
+
+.taskshaper-sas-code {
+  font-size: 1.5em;
+  font-weight: bold;
+  color: #4ADE80;
+  padding: 4px;
+}
+
+.taskshaper-primary-btn {
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.85em;
+  font-weight: bold;
+  background: rgba(74, 222, 128, 0.2);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #4ADE80;
+}
+
+.taskshaper-secondary-btn {
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.82em;
+  background: rgba(127, 127, 127, 0.14);
+  border: 1px solid rgba(127, 127, 127, 0.28);
+  color: inherit;
+}
+
+.taskshaper-small-btn {
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 0.8em;
+  font-weight: bold;
+  background: rgba(127, 127, 127, 0.18);
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  color: inherit;
+}
+
+.taskshaper-danger-btn {
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.85em;
+  font-weight: bold;
+  background: rgba(248, 113, 113, 0.2);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #F87171;
+}

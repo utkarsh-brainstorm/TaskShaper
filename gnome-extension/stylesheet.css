@@ -1,69 +1,87 @@
 /* ============================================================
    TaskShaper Unified GNOME Shell Extension Stylesheet
-   Soft neutral palette + Squircle geometry matching Android
+   High-Contrast, 100% Full Opacity & Rich Saturated Semantics
    ============================================================ */
 
 .taskshaper-panel-box {
   spacing: 4px;
+  opacity: 255;
 }
 
 .taskshaper-panel-day-box {
   border-radius: 3px;
+  opacity: 255;
 }
 
 .taskshaper-panel-icon {
   margin-left: 4px;
+  opacity: 255;
 }
 
 .taskshaper-sync-dot {
   margin-left: 2px;
+  opacity: 255;
 }
 
-.taskshaper-popup-content {
+.taskshaper-popup-content,
+.taskshaper-popup-content:insensitive {
   padding: 0;
-  min-width: 360px;
-  max-width: 370px;
+  min-width: 365px;
+  max-width: 380px;
+  opacity: 255;
 }
 
 .taskshaper-root {
-  padding: 6px;
+  padding: 8px;
+  opacity: 255;
+  color: inherit;
 }
 
 /* --- Tabs --- */
 .taskshaper-tab-bar {
-  spacing: 4px;
-  padding: 4px;
+  spacing: 5px;
+  padding: 5px;
   border-radius: 10px;
-  background: rgba(127, 127, 127, 0.12);
+  background: rgba(127, 127, 127, 0.22);
+  border: 1px solid rgba(127, 127, 127, 0.38);
   margin-bottom: 6px;
 }
 
 .taskshaper-tab-btn {
   border-radius: 8px;
-  padding: 5px 8px;
-  font-size: 0.85em;
-  color: rgba(127, 127, 127, 0.85);
+  padding: 6px 8px;
+  font-size: 0.86em;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.78;
   background: transparent;
   border: 1px solid transparent;
 }
 
+.taskshaper-tab-btn:hover {
+  background: rgba(127, 127, 127, 0.2);
+  opacity: 1;
+}
+
 .taskshaper-tab-btn-active {
-  background: rgba(127, 127, 127, 0.24);
-  border-color: rgba(127, 127, 127, 0.35);
+  background: rgba(127, 127, 127, 0.36);
+  border-color: rgba(127, 127, 127, 0.65);
   color: inherit;
+  opacity: 1;
   font-weight: bold;
 }
 
 .taskshaper-prefs-btn {
   border-radius: 8px;
-  padding: 5px 9px;
-  font-size: 0.9em;
+  padding: 6px 10px;
+  font-size: 0.92em;
   color: inherit;
-  background: transparent;
+  background: rgba(127, 127, 127, 0.14);
+  border: 1px solid rgba(127, 127, 127, 0.3);
 }
 
 .taskshaper-prefs-btn:hover {
-  background: rgba(127, 127, 127, 0.18);
+  background: rgba(127, 127, 127, 0.3);
 }
 
 /* --- Calendar --- */
@@ -76,26 +94,29 @@
 }
 
 .taskshaper-cal-nav-btn {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: transparent;
+  padding: 3px 10px;
+  border-radius: 7px;
+  background: rgba(127, 127, 127, 0.16);
+  border: 1px solid rgba(127, 127, 127, 0.32);
   color: inherit;
+  font-weight: bold;
 }
 
 .taskshaper-cal-nav-btn:hover {
-  background: rgba(127, 127, 127, 0.18);
+  background: rgba(127, 127, 127, 0.32);
 }
 
 .taskshaper-cal-month-label {
-  font-size: 0.95em;
+  font-size: 0.98em;
   font-weight: bold;
   color: inherit;
 }
 
 .taskshaper-cal-dow {
-  font-size: 0.72em;
+  font-size: 0.74em;
   font-weight: bold;
-  color: rgba(127, 127, 127, 0.75);
+  color: inherit;
+  opacity: 0.72;
   text-align: center;
   min-width: 48px;
   max-width: 48px;
@@ -108,11 +129,17 @@
   border-radius: 8px;
   margin: 3px;
   padding: 0;
-  border: 1px solid rgba(127, 127, 127, 0.3);
+  background: rgba(127, 127, 127, 0.12);
+  border: 1px solid rgba(127, 127, 127, 0.45);
+}
+
+.taskshaper-cal-day:hover {
+  border-color: rgba(127, 127, 127, 0.85);
 }
 
 .taskshaper-cal-day-label {
-  font-size: 0.85em;
+  font-size: 0.86em;
+  font-weight: 600;
   color: inherit;
   text-align: center;
 }
@@ -122,42 +149,43 @@
 }
 
 .taskshaper-cal-day-selected {
-  border: 2px solid rgba(127, 127, 127, 0.9) !important;
+  border: 2.5px solid #3B82F6 !important;
 }
 
 .taskshaper-cal-day-other-month {
-  opacity: 0.35;
+  opacity: 0.45;
 }
 
 /* --- Separator --- */
 .taskshaper-separator {
-  background: rgba(127, 127, 127, 0.22);
+  background: rgba(127, 127, 127, 0.38);
   height: 1px;
-  margin: 6px 4px;
+  margin: 7px 4px;
 }
 
 .taskshaper-section {
   padding: 2px 4px;
-  spacing: 4px;
+  spacing: 5px;
 }
 
 .taskshaper-date-label,
 .taskshaper-section-title {
-  font-size: 0.85em;
+  font-size: 0.88em;
   font-weight: bold;
   color: inherit;
   padding: 2px 2px;
 }
 
 .taskshaper-muted-label {
-  font-size: 0.78em;
-  color: rgba(127, 127, 127, 0.85);
+  font-size: 0.8em;
+  color: inherit;
+  opacity: 0.8;
 }
 
 .taskshaper-past-banner {
-  font-size: 0.78em;
-  color: #F87171;
-  font-style: italic;
+  font-size: 0.8em;
+  color: #EF4444;
+  font-weight: bold;
 }
 
 .taskshaper-scroll {
@@ -171,13 +199,16 @@
 }
 
 .taskshaper-task-row {
-  padding: 5px 4px;
-  border-radius: 7px;
+  padding: 6px 6px;
+  border-radius: 8px;
   spacing: 8px;
+  background: rgba(127, 127, 127, 0.12);
+  border: 1px solid rgba(127, 127, 127, 0.22);
 }
 
 .taskshaper-task-row:hover {
-  background: rgba(127, 127, 127, 0.08);
+  background: rgba(127, 127, 127, 0.22);
+  border-color: rgba(127, 127, 127, 0.4);
 }
 
 .taskshaper-checkbox {
@@ -185,35 +216,41 @@
   height: 22px;
   min-width: 22px;
   border-radius: 6px;
-  border: 1.5px solid rgba(127, 127, 127, 0.45);
-  background: transparent;
+  border: 1.5px solid rgba(127, 127, 127, 0.72);
+  background: rgba(127, 127, 127, 0.12);
   padding: 0;
+  color: inherit;
 }
 
 .taskshaper-checkbox-done {
-  border-color: rgba(74, 222, 128, 0.8);
-  background: rgba(74, 222, 128, 0.2);
-  color: #4ADE80;
+  border-color: #22C55E;
+  background: rgba(34, 197, 94, 0.28);
+  color: #22C55E;
+  font-weight: bold;
 }
 
 .taskshaper-task-label {
-  font-size: 0.9em;
+  font-size: 0.92em;
   color: inherit;
 }
 
 .taskshaper-task-label-done {
-  color: rgba(127, 127, 127, 0.6);
+  color: inherit;
+  opacity: 0.55;
   text-decoration: line-through;
 }
 
 .taskshaper-task-label-past {
-  color: rgba(127, 127, 127, 0.65);
+  color: inherit;
+  opacity: 0.72;
   font-style: italic;
 }
 
 .taskshaper-task-cat-badge {
-  font-size: 0.72em;
-  color: rgba(127, 127, 127, 0.9);
+  font-size: 0.74em;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.85;
   margin-top: 2px;
 }
 
@@ -221,223 +258,257 @@
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  color: rgba(127, 127, 127, 0.6);
+  color: inherit;
+  opacity: 0.75;
+  background: rgba(127, 127, 127, 0.14);
   padding: 0;
-  font-size: 0.78em;
+  font-size: 0.8em;
 }
 
 .taskshaper-delete-btn:hover {
-  background: rgba(248, 113, 113, 0.22);
-  color: #F87171;
+  background: rgba(239, 68, 68, 0.35);
+  color: #EF4444;
+  opacity: 1;
 }
 
 .taskshaper-delete-confirm-btn {
   border-radius: 6px;
-  padding: 2px 7px;
-  font-size: 0.75em;
+  padding: 3px 8px;
+  font-size: 0.78em;
   font-weight: bold;
-  background: rgba(248, 113, 113, 0.22);
-  color: #F87171;
-  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(239, 68, 68, 0.32);
+  color: #EF4444;
+  border: 1.5px solid #EF4444;
 }
 
 .taskshaper-empty-label {
-  font-size: 0.82em;
+  font-size: 0.84em;
   font-style: italic;
-  color: rgba(127, 127, 127, 0.7);
+  color: inherit;
+  opacity: 0.72;
   padding: 8px 4px;
 }
 
 /* --- Entry & Chips --- */
 .taskshaper-entry-box {
-  padding-top: 4px;
-  spacing: 4px;
+  padding-top: 5px;
+  spacing: 5px;
 }
 
 .taskshaper-entry {
   border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.88em;
-  background: rgba(127, 127, 127, 0.12);
-  border: 1px solid rgba(127, 127, 127, 0.25);
+  padding: 7px 10px;
+  font-size: 0.9em;
+  background: rgba(127, 127, 127, 0.2);
+  border: 1.5px solid rgba(127, 127, 127, 0.45);
   color: inherit;
 }
 
+.taskshaper-entry:focus {
+  border-color: rgba(127, 127, 127, 0.85);
+  background: rgba(127, 127, 127, 0.26);
+}
+
 .taskshaper-mode-btn {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 8px;
-  background: rgba(127, 127, 127, 0.1);
-  border: 1px solid rgba(127, 127, 127, 0.2);
+  background: rgba(127, 127, 127, 0.18);
+  border: 1.5px solid rgba(127, 127, 127, 0.38);
+  color: inherit;
 }
 
 .taskshaper-mode-btn-active {
-  background: rgba(127, 127, 127, 0.28);
-  border-color: rgba(127, 127, 127, 0.55);
+  background: rgba(127, 127, 127, 0.36);
+  border-color: rgba(127, 127, 127, 0.8);
 }
 
 .taskshaper-category-row {
-  spacing: 3px;
+  spacing: 4px;
   padding-top: 4px;
 }
 
 .taskshaper-cat-chip {
-  border-radius: 6px;
-  padding: 3px 4px;
-  font-size: 0.72em;
-  background: rgba(127, 127, 127, 0.08);
-  border: 1px solid rgba(127, 127, 127, 0.2);
-  color: rgba(127, 127, 127, 0.9);
+  border-radius: 7px;
+  padding: 4px 5px;
+  font-size: 0.75em;
+  font-weight: 600;
+  background: rgba(127, 127, 127, 0.16);
+  border: 1px solid rgba(127, 127, 127, 0.36);
+  color: inherit;
+  opacity: 0.82;
 }
 
 .taskshaper-cat-chip-active {
-  background: rgba(127, 127, 127, 0.26);
-  border-color: rgba(127, 127, 127, 0.6);
+  background: rgba(59, 130, 246, 0.28);
+  border-color: #3B82F6;
   color: inherit;
+  opacity: 1;
   font-weight: bold;
 }
 
 /* --- Reminders --- */
 .taskshaper-reminders-header {
-  font-size: 0.72em;
-  color: rgba(127, 127, 127, 0.65);
+  font-size: 0.75em;
+  font-weight: bold;
+  color: inherit;
+  opacity: 0.75;
   padding: 6px 0 3px 0;
 }
 
 .taskshaper-reminder-row {
-  padding: 4px 4px 4px 8px;
-  border-left: 2px solid rgba(251, 191, 36, 0.55);
+  padding: 5px 6px 5px 8px;
+  border-radius: 7px;
+  background: rgba(245, 158, 11, 0.12);
+  border-left: 3px solid #F59E0B;
   spacing: 6px;
 }
 
 .taskshaper-reminder-chip {
-  font-size: 0.75em;
-  color: #FBBF24;
-  background: rgba(251, 191, 36, 0.14);
-  border: 1px solid rgba(251, 191, 36, 0.3);
-  border-radius: 5px;
-  padding: 1px 5px;
-}
-
-.taskshaper-time-row { padding-top: 4px; spacing: 4px; }
-.taskshaper-preset-row, .taskshaper-custom-row { spacing: 4px; }
-.taskshaper-preset-btn {
-  border-radius: 6px;
-  padding: 4px;
   font-size: 0.78em;
   font-weight: bold;
-  color: #FBBF24;
-  background: rgba(251, 191, 36, 0.14);
-  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: #F59E0B;
+  background: rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.65);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.taskshaper-time-row { padding-top: 4px; spacing: 5px; }
+.taskshaper-preset-row, .taskshaper-custom-row { spacing: 5px; }
+.taskshaper-preset-btn {
+  border-radius: 7px;
+  padding: 5px;
+  font-size: 0.8em;
+  font-weight: bold;
+  color: #F59E0B;
+  background: rgba(245, 158, 11, 0.22);
+  border: 1.5px solid rgba(245, 158, 11, 0.65);
+}
+.taskshaper-preset-btn:hover {
+  background: rgba(245, 158, 11, 0.34);
 }
 .taskshaper-time-entry {
   border-radius: 7px;
-  padding: 4px 8px;
-  font-size: 0.85em;
-  background: rgba(127, 127, 127, 0.12);
-  border: 1px solid rgba(127, 127, 127, 0.25);
+  padding: 5px 8px;
+  font-size: 0.88em;
+  background: rgba(127, 127, 127, 0.2);
+  border: 1.5px solid rgba(127, 127, 127, 0.45);
   color: inherit;
 }
 .taskshaper-confirm-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: rgba(74, 222, 128, 0.2);
-  border: 1px solid rgba(74, 222, 128, 0.4);
-  color: #4ADE80;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: rgba(34, 197, 94, 0.28);
+  border: 1.5px solid #22C55E;
+  color: #22C55E;
+  font-weight: bold;
 }
 
 /* --- Habits & Sanity --- */
 .taskshaper-streaks-header { padding: 2px 0; }
-.taskshaper-streak-row { padding: 3px 2px; spacing: 6px; }
-.taskshaper-streak-cb { padding: 0 4px; font-size: 1.05em; }
-.taskshaper-streak-cb-on { color: #4ADE80; }
-.taskshaper-streak-name { font-size: 0.88em; color: inherit; }
-.taskshaper-streak-fire { font-size: 0.85em; }
+.taskshaper-streak-row {
+  padding: 4px 4px;
+  border-radius: 7px;
+  spacing: 6px;
+  background: rgba(127, 127, 127, 0.1);
+}
+.taskshaper-streak-cb { padding: 0 4px; font-size: 1.1em; color: inherit; }
+.taskshaper-streak-cb-on { color: #22C55E; }
+.taskshaper-streak-name { font-size: 0.9em; font-weight: 600; color: inherit; }
+.taskshaper-streak-fire { font-size: 0.88em; }
 
 .taskshaper-btn-row { spacing: 6px; padding-top: 4px; }
 .taskshaper-sanity-btn, .taskshaper-score-btn {
   border-radius: 8px;
-  padding: 6px 8px;
-  font-size: 0.85em;
+  padding: 7px 8px;
+  font-size: 0.86em;
   font-weight: bold;
-  border: 1px solid rgba(127, 127, 127, 0.3);
+  border: 1.5px solid rgba(127, 127, 127, 0.5);
+  background: rgba(127, 127, 127, 0.18);
+  color: inherit;
 }
-.sanity-btn-bad { color: #F87171; background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.4); }
-.sanity-btn-neutral { color: #FBBF24; background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); }
-.sanity-btn-good { color: #4ADE80; background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.4); }
+.sanity-btn-bad { color: #EF4444; background: rgba(239, 68, 68, 0.24); border-color: #EF4444; }
+.sanity-btn-neutral { color: #F59E0B; background: rgba(245, 158, 11, 0.24); border-color: #F59E0B; }
+.sanity-btn-good { color: #22C55E; background: rgba(34, 197, 94, 0.24); border-color: #22C55E; }
 
 .taskshaper-sanity-badge, .taskshaper-score-badge {
-  font-size: 0.74em;
-  padding: 2px 6px;
+  font-size: 0.76em;
+  font-weight: bold;
+  padding: 2px 7px;
   border-radius: 6px;
 }
-.sanity-good { color: #4ADE80; background: rgba(74, 222, 128, 0.15); }
-.sanity-bad { color: #F87171; background: rgba(248, 113, 113, 0.15); }
-.sanity-neutral { color: #FBBF24; background: rgba(251, 191, 36, 0.15); }
+.sanity-good { color: #22C55E; background: rgba(34, 197, 94, 0.26); border: 1px solid rgba(34, 197, 94, 0.55); }
+.sanity-bad { color: #EF4444; background: rgba(239, 68, 68, 0.26); border: 1px solid rgba(239, 68, 68, 0.55); }
+.sanity-neutral { color: #F59E0B; background: rgba(245, 158, 11, 0.26); border: 1px solid rgba(245, 158, 11, 0.55); }
 
-.taskshaper-state-label { font-size: 0.78em; color: rgba(127, 127, 127, 0.85); }
-.taskshaper-metric-label { font-size: 0.8em; font-weight: bold; padding-top: 4px; }
+.taskshaper-state-label { font-size: 0.8em; font-weight: 600; color: inherit; opacity: 0.88; }
+.taskshaper-metric-label { font-size: 0.84em; font-weight: bold; padding-top: 4px; color: inherit; }
 
 /* --- Sync Cards & Buttons --- */
 .taskshaper-inline-card {
-  padding: 8px;
-  spacing: 5px;
+  padding: 10px;
+  spacing: 6px;
   border-radius: 10px;
-  background: rgba(127, 127, 127, 0.1);
-  border: 1px solid rgba(127, 127, 127, 0.22);
+  background: rgba(127, 127, 127, 0.18);
+  border: 1.5px solid rgba(127, 127, 127, 0.42);
 }
 
 .taskshaper-pairing-card {
   padding: 10px;
   spacing: 6px;
   border-radius: 10px;
-  background: rgba(59, 130, 246, 0.14);
-  border: 1.5px solid rgba(59, 130, 246, 0.5);
+  background: rgba(59, 130, 246, 0.26);
+  border: 2px solid #3B82F6;
 }
 
 .taskshaper-sas-code {
-  font-size: 1.5em;
+  font-size: 1.55em;
   font-weight: bold;
-  color: #4ADE80;
+  color: #22C55E;
   padding: 4px;
 }
 
 .taskshaper-primary-btn {
   border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.85em;
+  padding: 7px 10px;
+  font-size: 0.86em;
   font-weight: bold;
-  background: rgba(74, 222, 128, 0.2);
-  border: 1px solid rgba(74, 222, 128, 0.45);
-  color: #4ADE80;
+  background: rgba(34, 197, 94, 0.28);
+  border: 1.5px solid #22C55E;
+  color: #22C55E;
+}
+.taskshaper-primary-btn:hover {
+  background: rgba(34, 197, 94, 0.38);
 }
 
 .taskshaper-secondary-btn {
   border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 0.82em;
-  background: rgba(127, 127, 127, 0.14);
-  border: 1px solid rgba(127, 127, 127, 0.28);
+  padding: 6px 10px;
+  font-size: 0.84em;
+  font-weight: 600;
+  background: rgba(127, 127, 127, 0.22);
+  border: 1.5px solid rgba(127, 127, 127, 0.48);
   color: inherit;
 }
 
 .taskshaper-small-btn {
   border-radius: 7px;
-  padding: 4px 9px;
-  font-size: 0.8em;
+  padding: 4px 10px;
+  font-size: 0.82em;
   font-weight: bold;
-  background: rgba(127, 127, 127, 0.18);
-  border: 1px solid rgba(127, 127, 127, 0.35);
+  background: rgba(127, 127, 127, 0.25);
+  border: 1.5px solid rgba(127, 127, 127, 0.55);
   color: inherit;
 }
 
 .taskshaper-danger-btn {
   border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.85em;
+  padding: 7px 10px;
+  font-size: 0.86em;
   font-weight: bold;
-  background: rgba(248, 113, 113, 0.2);
-  border: 1px solid rgba(248, 113, 113, 0.45);
-  color: #F87171;
+  background: rgba(239, 68, 68, 0.28);
+  border: 1.5px solid #EF4444;
+  color: #EF4444;
 }

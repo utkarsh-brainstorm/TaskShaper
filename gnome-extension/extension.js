@@ -80,13 +80,13 @@ function perceivedLuminance(r, g, b) {
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
-// Soft palette matching Android ProductivityCalculator.metricToSoftColor()
-function metricToSoftColor(metric) {
+// Vibrant, high-contrast saturated palette for GNOME panel & calendar
+function metricToColor(metric) {
     const clamped = Math.max(-5, Math.min(5, metric));
     const norm = (clamped + 5) / 10; // 0.0 -> 1.0
-    const bad = [248, 113, 113];     // #F87171
-    const neu = [251, 191, 36];      // #FBBF24
-    const good = [74, 222, 128];     // #4ADE80
+    const bad = [239, 68, 68];       // #EF4444 vivid crimson
+    const neu = [245, 158, 11];      // #F59E0B rich amber
+    const good = [34, 197, 94];      // #22C55E vivid emerald
     let r, g, b;
     if (norm < 0.5) {
         const t = norm * 2;
@@ -475,7 +475,7 @@ class TaskShaperIndicator extends PanelMenu.Button {
         const seven = this._snapshot?.sevenDayMetrics || [];
         for (let i = 0; i < 7; i++) {
             const metric = seven[i]?.metric ?? 0;
-            const color = metricToSoftColor(metric);
+            const color = metricToColor(metric);
             this._panelDayBoxes[i].set_style(`border-radius: 3px; background-color: ${color};`);
         }
     }
@@ -483,13 +483,13 @@ class TaskShaperIndicator extends PanelMenu.Button {
     _updatePanelSyncDot() {
         if (!this._syncDot) return;
         const st = this._syncStatus;
-        let color = 'rgba(127,127,127,0.5)';
+        let color = 'rgba(161,161,170,0.7)';
         if (st?.pendingPairing) {
             color = '#3b82f6'; // Blue alert for pairing prompt
         } else if (st?.isSyncing) {
-            color = '#FBBF24'; // Amber syncing
+            color = '#F59E0B'; // Vivid amber syncing
         } else if (st?.isOnline) {
-            color = '#4ADE80'; // Soft green Wi-Fi ready
+            color = '#22C55E'; // Vivid green Wi-Fi ready
         }
         this._syncDot.set_style(`border-radius: 4px; background-color: ${color};`);
     }
@@ -497,11 +497,10 @@ class TaskShaperIndicator extends PanelMenu.Button {
     // ── Popup Layout ──
 
     _buildPopup() {
-        const mainItem = new PopupMenu.PopupBaseMenuItem({
-            reactive: false,
-            can_focus: false,
-            style_class: 'taskshaper-popup-content',
-        });
+        // Use PopupMenuSection instead of non-reactive PopupBaseMenuItem so GNOME Shell
+        // never applies .popup-menu-item:insensitive (50% opacity washout) to our UI.
+        const mainSection = new PopupMenu.PopupMenuSection();
+        mainSection.actor.add_style_class_name('taskshaper-popup-content');
 
         this._rootBox = new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL,
@@ -567,8 +566,8 @@ class TaskShaperIndicator extends PanelMenu.Button {
         });
         this._rootBox.add_child(this._bodyBox);
 
-        mainItem.add_child(this._rootBox);
-        this.menu.addMenuItem(mainItem);
+        mainSection.actor.add_child(this._rootBox);
+        this.menu.addMenuItem(mainSection);
 
         this._renderActiveTab();
     }
@@ -725,22 +724,22 @@ class TaskShaperIndicator extends PanelMenu.Button {
             if (summary && summary.total > 0) {
                 const total = summary.total;
                 const done = summary.done;
-                const sat = Math.min(total / 10, 1.0) * 100;
-                const gV = hslToRgbValues(142, sat, 45);
-                const rV = hslToRgbValues(0, sat, 55);
+                const sat = Math.max(58, Math.min(total / 10, 1.0) * 100);
+                const gV = hslToRgbValues(142, sat, 44);
+                const rV = hslToRgbValues(0, sat, 52);
                 const green = `rgb(${gV[0]},${gV[1]},${gV[2]})`;
                 const red = `rgb(${rV[0]},${rV[1]},${rV[2]})`;
                 const CELL_H = 35;
                 const greenH = Math.round((done / total) * CELL_H);
                 const redH = CELL_H - greenH;
                 const avgLum = (redH * perceivedLuminance(...rV) + greenH * perceivedLuminance(...gV)) / CELL_H;
-                lbl.set_style(`color: ${avgLum > 0.5 ? '#09090B' : '#FFFFFF'};`);
+                lbl.set_style(`color: ${avgLum > 0.56 ? '#09090B' : '#FFFFFF'}; font-weight: bold;`);
                 if (greenH === 0) {
-                    btn.set_style(`background: ${red}; border-radius: 8px; padding: 0;`);
+                    btn.set_style(`background: ${red}; border-radius: 8px; padding: 0; border: 1px solid rgba(0,0,0,0.2);`);
                 } else if (redH === 0) {
-                    btn.set_style(`background: ${green}; border-radius: 8px; padding: 0;`);
+                    btn.set_style(`background: ${green}; border-radius: 8px; padding: 0; border: 1px solid rgba(0,0,0,0.2);`);
                 } else {
-                    btn.set_style(`background: ${red}; border-radius: 8px; padding: 0;`);
+                    btn.set_style(`background: ${red}; border-radius: 8px; padding: 0; border: 1px solid rgba(0,0,0,0.2);`);
                     const overlay = new St.Widget({
                         x_expand: true,
                         y_expand: true,
@@ -753,9 +752,9 @@ class TaskShaperIndicator extends PanelMenu.Button {
         } else {
             const metric = this._snapshot?.monthMetrics?.[key] ?? 0;
             if (metric !== 0 || key <= today) {
-                const col = metricToSoftColor(metric);
-                btn.set_style(`background: ${col}; border-radius: 8px;`);
-                lbl.set_style('color: #18181B;');
+                const col = metricToColor(metric);
+                btn.set_style(`background: ${col}; border-radius: 8px; border: 1px solid rgba(0,0,0,0.2);`);
+                lbl.set_style(`color: ${metric <= -1.5 ? '#FFFFFF' : '#09090B'}; font-weight: bold;`);
             }
         }
 
